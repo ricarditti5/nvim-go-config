@@ -2,10 +2,13 @@ package main
 
 import (
 	"fmt"
+	"net"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strings"
 	"time"
 )
@@ -105,6 +108,36 @@ func writeFile(path, content string) error {
 	return os.WriteFile(path, []byte(content), 0644)
 }
 
+func canWriteToDir(dir string) error {
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+	probe := filepath.Join(dir, ".nvim-go-installer-write-test")
+	if err := os.WriteFile(probe, []byte("ok"), 0644); err != nil {
+		return err
+	}
+	return os.Remove(probe)
+}
+
+func canReachGitHub() bool {
+	client := &http.Client{Timeout: 8 * time.Second}
+	resp, err := client.Get("https://github.com")
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	return resp.StatusCode >= 200 && resp.StatusCode < 500
+}
+
+func canReachGitHubSSH() bool {
+	conn, err := net.DialTimeout("tcp", "github.com:443", 5*time.Second)
+	if err != nil {
+		return false
+	}
+	_ = conn.Close()
+	return true
+}
+
 // ─── Verificação de pré-requisitos ────────────────────────────────────────────
 
 type Requirement struct {
@@ -182,6 +215,24 @@ func checkRequirements() bool {
 		info("  Instalar: winget install OpenJS.NodeJS.LTS")
 	}
 
+	separator()
+	configDir := nvimConfigDir()
+	if err := canWriteToDir(configDir); err != nil {
+		fail("Permissão de escrita na pasta de config do Neovim")
+		info(fmt.Sprintf("  Pasta: %s", configDir))
+		info("  Execute o terminal como administrador ou ajuste permissões da pasta.")
+		allOk = false
+	} else {
+		success("Permissão de escrita na pasta de config do Neovim")
+	}
+
+	if canReachGitHubSSH() && canReachGitHub() {
+		success("Conectividade com github.com (HTTPS 443)")
+	} else {
+		warn("Conectividade com github.com instável ou indisponível")
+		info("  Sem acesso ao GitHub, o lazy.nvim não conseguirá baixar plugins.")
+	}
+
 	return allOk
 }
 
@@ -231,10 +282,14 @@ func generateConfigs() {
 		backupDir := configDir + ".bak_" + time.Now().Format("20060102_150405")
 		warn(fmt.Sprintf("Config existente encontrada. Backup em: %s", backupDir))
 		if err := os.Rename(configDir, backupDir); err != nil {
-			fail(fmt.Sprintf("Não foi possível fazer backup: %v", err))
-			return
+			// Em alguns cenários no Windows (arquivos em uso, ACL, etc), o rename
+			// pode falhar. Em vez de abortar, seguimos e sobrescrevemos apenas os
+			// arquivos gerenciados por este instalador.
+			warn(fmt.Sprintf("Backup não pôde ser criado (%v). Continuando sem backup.", err))
+			warn("Se possível, feche instâncias do Neovim e rode novamente para backup completo.")
+		} else {
+			success("Backup realizado")
 		}
-		success("Backup realizado")
 	}
 
 	files := map[string]string{
@@ -251,7 +306,14 @@ func generateConfigs() {
 		"lua/plugins/extras.lua":           contentExtras(),
 	}
 
-	for relPath, content := range files {
+	paths := make([]string, 0, len(files))
+	for relPath := range files {
+		paths = append(paths, relPath)
+	}
+	sort.Strings(paths)
+
+	for _, relPath := range paths {
+		content := files[relPath]
 		fullPath := filepath.Join(configDir, filepath.FromSlash(relPath))
 		if err := writeFile(fullPath, content); err != nil {
 			fail(fmt.Sprintf("Erro ao criar %s: %v", relPath, err))
@@ -384,6 +446,10 @@ map("n", "<leader>q",  "<cmd>q<cr>",   { desc = "Fechar" })
 map("n", "<leader>Q",  "<cmd>qa!<cr>", { desc = "Fechar tudo" })
 map("n", "<Esc>",      "<cmd>nohlsearch<cr>", { desc = "Limpar busca" })
 
+-- Atalhos tradicionais (Ctrl)
+map({ "n", "i", "v" }, "<C-s>", "<cmd>w<cr>", { desc = "Salvar arquivo" })
+map({ "n", "i", "v" }, "<C-q>", "<cmd>q<cr>", { desc = "Fechar janela" })
+
 -- Mover linhas em modo visual
 map("v", "J", ":m '>+1<CR>gv=gv")
 map("v", "K", ":m '<-2<CR>gv=gv")
@@ -473,7 +539,7 @@ func contentLazy() string {
 
 -- Bootstrap do lazy.nvim (Windows safe)
 local lazypath = vim.fn.stdpath("data") .. "\\lazy\\lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git", "clone",
     "--filter=blob:none",
@@ -537,7 +603,7 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     opts = {
       options = {
-        theme = "catppuccin",
+        theme = "catppuccin-nvim",
         component_separators = { left = "", right = "" },
         section_separators   = { left = "", right = "" },
         globalstatus = true,
@@ -549,7 +615,7 @@ return {
         lualine_x = {
           {
             function()
-              local clients = vim.lsp.get_active_clients({ bufnr = 0 })
+              local clients = vim.lsp.get_clients({ bufnr = 0 })
               if #clients == 0 then return "" end
               return " " .. table.concat(vim.tbl_map(function(c) return c.name end, clients), ", ")
             end,
@@ -1160,23 +1226,7 @@ return {
     config = function(_, opts) require("illuminate").configure(opts) end,
   },
 
-  -- Inlay hints
-  {
-    "lvimuser/lsp-inlayhints.nvim",
-    event = "LspAttach",
-    opts  = {},
-    config = function(_, opts)
-      require("lsp-inlayhints").setup(opts)
-      vim.api.nvim_create_autocmd("LspAttach", {
-        callback = function(args)
-          require("lsp-inlayhints").on_attach(
-            vim.lsp.get_client_by_id(args.data.client_id),
-            args.buf
-          )
-        end,
-      })
-    end,
-  },
+
 
   -- Noice (UI melhorado)
   {
@@ -1286,9 +1336,18 @@ func main() {
 	skipGoTools  := contains(args, "--skip-go-tools")
 	installDeps  := contains(args, "--install-deps")
 	onlyConfig   := contains(args, "--only-config")
+	doctorMode   := contains(args, "--doctor")
 
 	if contains(args, "--help") || contains(args, "-h") {
 		printHelp()
+		return
+	}
+
+	if doctorMode {
+		ok := checkRequirements()
+		if !ok {
+			os.Exit(1)
+		}
 		return
 	}
 
@@ -1344,6 +1403,7 @@ func printHelp() {
 		{"--skip-checks",    "Pula verificação de pré-requisitos"},
 		{"--skip-go-tools",  "Pula instalação das Go tools"},
 		{"--only-config",    "Apenas gera os arquivos de config (sem instalar nada)"},
+		{"--doctor",         "Executa diagnóstico do ambiente e conectividade"},
 		{"--help, -h",       "Mostra esta ajuda"},
 	}
 	for _, opt := range options {
