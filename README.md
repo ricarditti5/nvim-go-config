@@ -1,114 +1,114 @@
-# Ambiente Neovim para Go (Windows) 🐹🚀
+# Neovim Environment for Go (Windows) 🐹🚀
 
-Este projeto é um instalador completo e um manual de sobrevivência para o seu ambiente Neovim focado em Go. Ele não só gera os arquivos de configuração, mas também te ensina a usar o editor e resolver problemas comuns. 
+This project is a complete installer and a survival manual for your Go-focused Neovim environment. It not only generates the configuration files but also teaches you how to use the editor and solve common problems.
 
-A configuração entrega **LSP (Autocomplete e Erros)**, **Formatação automática**, **Execução de Testes**, **Debug (DAP)** e **Busca avançada**, mantendo a velocidade absurda do Neovim (carregamento sob demanda via *Lazy Loading*).
+The setup delivers **LSP (Autocomplete and Errors)**, **Auto-formatting**, **Test Execution**, **Debugging (DAP)**, and **Advanced Search**, maintaining Neovim's absurd speed (on-demand loading via *Lazy Loading*).
 
 ---
 
-## 🛠️ Parte 1: Instalação à Prova de Falhas
+## 🛠️ Part 1: Foolproof Installation
 
-### 1. Pré-requisitos Básicos
-Antes de rodar o instalador, garanta que você tem na sua máquina (preferencialmente instalados via `winget` ou `choco`):
-- **Go** instalado e configurado no PATH.
-- **Neovim** (versão 0.10.0 ou superior).
-- **Git** (obrigatório para baixar os plugins).
-- Ferramentas de busca: **ripgrep** (`rg`) e **fd**.
-- Compilador: **make** (GNU Make) e opcionalmente **CMake**.
-- Fonte: Instale e ative uma **Nerd Font** no seu Windows Terminal (recomendado: FiraCode Nerd Font ou JetBrainsMono Nerd Font).
+### 1. Basic Prerequisites
+Before running the installer, ensure you have on your machine (preferably installed via `winget` or `choco`):
+- **Go** installed and configured in your PATH.
+- **Neovim** (version 0.10.0 or higher).
+- **Git** (mandatory to download plugins).
+- Search tools: **ripgrep** (`rg`) and **fd**.
+- Compiler: **make** (GNU Make) and optionally **CMake**.
+- Font: Install and activate a **Nerd Font** in your Windows Terminal (recommended: FiraCode Nerd Font or JetBrainsMono Nerd Font).
 
-### 2. Gerando as Configurações
-1. Clone ou baixe esta pasta.
-2. No seu terminal, dentro da pasta do projeto, rode o instalador:
+### 2. Generating the Configurations
+1. Clone or download this folder.
+2. In your terminal, inside the project folder, run the installer:
    ```powershell
    go run .
-   # Ou execute diretamente: .\nvim-go-installer.exe
+   # Or run directly: .\nvim-go-installer.exe
    ```
-3. O instalador vai checar os pré-requisitos, baixar as ferramentas básicas do Go, criar um backup da sua configuração antiga e instalar a nossa configuração blindada em `%LOCALAPPDATA%\nvim`.
+3. The installer will check the prerequisites, download basic Go tools, create a backup of your old configuration, and install our bulletproof configuration in `%LOCALAPPDATA%\nvim`.
 
-### 3. A Primeira Abertura (MUITO IMPORTANTE!)
-O Neovim foi configurado para ser super rápido. Ele só liga as ferramentas pesadas quando você realmente precisa. Por isso, **a primeira abertura deve ser feita diretamente em um arquivo Go**:
+### 3. The First Opening (VERY IMPORTANT!)
+Neovim has been configured to be super fast. It only loads heavy tools when you really need them. Therefore, **the first opening must be done directly on a Go file**:
 
-1. No terminal, vá até a pasta de algum projeto Go seu e digite:
+1. In the terminal, navigate to any of your Go project folders and type:
    ```powershell
    nvim main.go
    ```
-2. Ao abrir um arquivo `.go`, o Neovim vai "acordar" os plugins e baixar as coisas no fundo.
-3. Para garantir que tudo baixou certo, aperte `Esc` e execute os 3 comandos mágicos:
-   - **`:Mason`** → Abre o painel. Veja se o `gopls` e outros estão com um "✓" verde (indicando sucesso). Aperte `q` para sair.
-   - **`:TSUpdate`** → Atualiza as cores de sintaxe de todas as linguagens.
-   - **`:GoInstallBinaries`** → Baixa ferramentas extras de formatação e teste do Go.
+2. When opening a `.go` file, Neovim will "wake up" the plugins and download things in the background.
+3. To ensure everything downloaded correctly, press `Esc` and run the 3 magic commands:
+   - **`:Mason`** → Opens the panel. See if `gopls` and others have a green "✓" (indicating success). Press `q` to exit.
+   - **`:TSUpdate`** → Updates syntax highlighting colors for all languages.
+   - **`:GoInstallBinaries`** → Downloads extra formatting and testing tools for Go.
 
-Pronto! Feche o Neovim (`Ctrl+Q`) e ele já está 100% pronto para uso profissional.
+Done! Close Neovim (`Ctrl+Q`) and it's 100% ready for professional use.
 
 ---
 
-## ⚔️ Parte 2: Guia de Sobrevivência do Neovim
+## ⚔️ Part 2: Neovim Survival Guide
 
-Esqueça o mouse. No Neovim, seus dedos não saem do teclado.
+Forget the mouse. In Neovim, your fingers don't leave the keyboard.
 
-### Modos Básicos
-- **Modo Normal:** Onde você passa a maior parte do tempo. Usado para ler, navegar e disparar atalhos. Você sempre volta para cá apertando **`Esc`**.
-- **Modo Inserção:** Usado apenas para digitar código. Para entrar nele, aperte **`i`** (repare que aparecerá `-- INSERT --` no rodapé).
-- **Modo de Comando:** Usado para executar comandos do sistema. Aperte **`:`** no Modo Normal e o cursor vai pro rodapé inferior.
+### Basic Modes
+- **Normal Mode:** Where you spend most of your time. Used for reading, navigating, and triggering shortcuts. You always return here by pressing **`Esc`**.
+- **Insert Mode:** Used only to type code. To enter it, press **`i`** (notice that `-- INSERT --` will appear in the footer).
+- **Command Mode:** Used to execute system commands. Press **`:`** in Normal Mode, and the cursor will move to the bottom footer.
 
-### Seus Atalhos Exclusivos (Configurados pra você)
-Configuramos a tecla **`Espaço`** como seu botão de atalho principal (Leader). Além disso, adicionamos os atalhos clássicos aos quais você já está acostumado:
+### Your Exclusive Shortcuts (Configured for you)
+We've set the **`Space`** key as your main shortcut button (Leader). Additionally, we've added classic shortcuts you're already used to:
 
-| Ação | Atalho | Onde funciona |
+| Action | Shortcut | Where it works |
 |---|---|---|
-| **Salvar Arquivo** | `Ctrl + S` | Em qualquer modo |
-| **Fechar Janela** | `Ctrl + Q` | Em qualquer modo |
-| **Voltar ao Modo Normal** | `Esc` | Modo de Inserção / Telas |
-| **Navegador de Arquivos** | `Espaço` e depois `e` | Modo Normal |
-| **Buscar Arquivo pelo Nome** | `Espaço` e depois `f` `f` | Modo Normal |
-| **Buscar Palavra no Projeto** | `Espaço` e depois `f` `g` | Modo Normal |
-| **Fazer Commits (LazyGit)** | `Espaço` e depois `g` `g` | Modo Normal |
+| **Save File** | `Ctrl + S` | In any mode |
+| **Close Window** | `Ctrl + Q` | In any mode |
+| **Return to Normal Mode** | `Esc` | Insert Mode / Screens |
+| **File Browser** | `Space` then `e` | Normal Mode |
+| **Search File by Name** | `Space` then `f` `f` | Normal Mode |
+| **Search Word in Project** | `Space` then `f` `g` | Normal Mode |
+| **Make Commits (LazyGit)** | `Space` then `g` `g` | Normal Mode |
 
-### Funcionalidades de Go no Dia a Dia
-- **Autocomplete:** Aparece sozinho quando você está no Modo de Inserção. Se não aparecer, force-o com `Ctrl + Espaço`. Navegue com `Tab` ou setas, e confirme com `Enter`.
-- **Ir para a Definição:** Coloque o cursor em cima de uma função/variável e aperte **`g` `d`**.
-- **Ler Documentação:** Coloque o cursor sobre a função e aperte **`K`** (K maiúsculo).
-- **Rodar Teste daquela função:** Aperte `Espaço` `g` `t`.
-- **Debug:** Coloque um Breakpoint com `Espaço` `d` `b` e inicie o debug com `F5`.
+### Go Features in Daily Use
+- **Autocomplete:** Appears on its own when you are in Insert Mode. If it doesn't, force it with `Ctrl + Space`. Navigate with `Tab` or arrows, and confirm with `Enter`.
+- **Go to Definition:** Place the cursor on a function/variable and press **`g` `d`**.
+- **Read Documentation:** Place the cursor on the function and press **`K`** (capital K).
+- **Run Test for that function:** Press `Space` `g` `t`.
+- **Debug:** Set a Breakpoint with `Space` `d` `b` and start debugging with `F5`.
 
 ---
 
-## 🚨 Parte 3: Solução de Problemas (Troubleshooting)
+## 🚨 Part 3: Troubleshooting
 
-Se algo der errado, a resposta provavelmente está aqui. Estes são os problemas mais comuns que você pode enfrentar e como resolvê-los em 10 segundos:
+If something goes wrong, the answer is probably here. These are the most common problems you might face and how to solve them in 10 seconds:
 
-#### 1. Erro: `Not an editor command: TSUpdate` ou `GoInstallBinaries`
-**Motivo:** Você abriu um Neovim vazio (`[No Name]`). Graças ao *Lazy Loading*, os plugins pesados estão desligados.
-**Solução:** Feche o Neovim (`Ctrl+Q`). Abra novamente passando um arquivo: `nvim arquivo.go`. Agora os plugins vão acordar e os comandos vão existir.
+#### 1. Error: `Not an editor command: TSUpdate` or `GoInstallBinaries`
+**Reason:** You opened an empty Neovim (`[No Name]`). Thanks to *Lazy Loading*, heavy plugins are turned off.
+**Solution:** Close Neovim (`Ctrl+Q`). Open it again passing a file: `nvim file.go`. Now the plugins will wake up, and the commands will exist.
 
-#### 2. Erro: `E21: Cannot make changes, 'modifiable' is off` ao tentar digitar
-**Motivo:** Você tentou digitar (entrar no modo de inserção) dentro de uma janelinha que serve apenas para mostrar avisos (ex: *Lualine Notices*). 
-**Solução:** Você não pode editar essas janelas. Aperte `Esc` para voltar ao Modo Normal e depois aperte **`q`** ou `Ctrl+Q` para fechar essa janelinha de aviso.
+#### 2. Error: `E21: Cannot make changes, 'modifiable' is off` when trying to type
+**Reason:** You tried to type (enter Insert Mode) inside a small window meant only to show warnings (e.g., *Lualine Notices*). 
+**Solution:** You cannot edit these windows. Press `Esc` to return to Normal Mode and then press **`q`** or `Ctrl+Q` to close this warning window.
 
-#### 3. Erro: `Not an editor command: Manson` (ou digitou comando e apareceu no código)
-**Motivo:** Se o texto `:Manson` ou `:TSUpdate` apareceu no meio do seu código, você tentou rodar o comando enquanto estava no Modo de Inserção. Se rodou o comando lá embaixo e deu erro `E492`, você digitou o nome errado.
-**Solução:** Sempre aperte `Esc` primeiro para ir ao Modo Normal. Depois aperte `:` para ir ao rodapé. Digite o comando EXATO (ex: `Mason`, sem a letra N no meio) e dê Enter. Lembre-se: O Neovim diferencia maiúsculas de minúsculas!
+#### 3. Error: `Not an editor command: Manson` (or typed a command and it appeared in the code)
+**Reason:** If the text `:Manson` or `:TSUpdate` appeared in the middle of your code, you tried to run the command while in Insert Mode. If you ran the command at the bottom and got error `E492`, you typed the name wrong.
+**Solution:** Always press `Esc` first to go to Normal Mode. Then press `:` to go to the footer. Type the EXACT command (e.g., `Mason`, without the letter N in the middle) and press Enter. Remember: Neovim is case-sensitive!
 
-#### 4. Erro Vermelho na Abertura: `Failed to connect to github.com port 443 (Timeout)`
-**Motivo:** A sua internet deu uma pequena oscilada ou o GitHub estava instável no momento em que o Neovim tentava baixar um plugin.
-**Solução:** É muito fácil. Aperte `Esc`, digite `:Lazy` e dê Enter. Quando a tela de plugins abrir, aperte a letra **`S`** maiúscula para forçar uma Sincronização. Ele vai tentar baixar novamente. Pode repetir até tudo ficar verde.
+#### 4. Red Error on Opening: `Failed to connect to github.com port 443 (Timeout)`
+**Reason:** Your internet had a slight hiccup or GitHub was unstable at the moment Neovim tried to download a plugin.
+**Solution:** It's very easy. Press `Esc`, type `:Lazy` and press Enter. When the plugins screen opens, press the capital letter **`S`** to force a Sync. It will try to download again. You can repeat until everything is green.
 
-#### 5. Erro ao abrir: `module 'nvim-treesitter.configs' not found`
-**Motivo:** Resultado de uma conexão que caiu no meio do download. O Neovim acha que o plugin instalou porque a pasta existe, mas ela está vazia/corrompida por dentro. O botão de Sync não funciona aqui.
-**Solução:** 
-1. Feche o Neovim totalmente.
-2. Abra seu terminal (PowerShell) e rode o comando para deletar a pasta corrompida: 
+#### 5. Error on opening: `module 'nvim-treesitter.configs' not found`
+**Reason:** Result of a connection that dropped during the download. Neovim thinks the plugin was installed because the folder exists, but it is empty/corrupted inside. The Sync button doesn't work here.
+**Solution:** 
+1. Close Neovim completely.
+2. Open your terminal (PowerShell) and run the command to delete the corrupted folder: 
    `Remove-Item -Recurse -Force "$env:LOCALAPPDATA\nvim-data\lazy\nvim-treesitter" -ErrorAction SilentlyContinue`
-3. Abra o Neovim novamente e ele baixará a pasta do zero de forma limpa.
+3. Open Neovim again, and it will download the folder from scratch cleanly.
 
-#### 6. Mensagem Amarela: `The require('lspconfig') "framework" is deprecated`
-**Motivo:** É apenas um aviso amigável dos criadores do plugin avisando que em versões futuras do Neovim eles vão mudar a forma como o código interno deles funciona.
-**Solução:** Absolutamente nada. Não é um erro, apenas ignore!
+#### 6. Yellow Message: `The require('lspconfig') "framework" is deprecated`
+**Reason:** It's just a friendly warning from the plugin creators letting you know that in future versions of Neovim they will change how their internal code works.
+**Solution:** Absolutely nothing. It's not an error, just ignore it!
 
-#### 7. Erro Vermelho ao Salvar: `attempt to call field '_str_utfindex_enc'`
-**Motivo:** O plugin de terceiros `lsp-inlayhints.nvim` não funciona no Neovim v0.10+.
-**Solução:** Esse problema já foi **corrigido** no instalador atual (o plugin inútil foi removido). Se o problema ressurgir, apenas atualize seu código com o `nvim-go-installer.exe` mais recente.
+#### 7. Red Error on Saving: `attempt to call field '_str_utfindex_enc'`
+**Reason:** The third-party plugin `lsp-inlayhints.nvim` does not work on Neovim v0.10+.
+**Solution:** This problem has already been **fixed** in the current installer (the useless plugin was removed). If the problem resurfaces, simply update your code with the latest `nvim-go-installer.exe`.
 
 ---
-*Criado com ódio a editores pesados e amor a produtividade extrema!*
+*Created with hatred for heavy editors and love for extreme productivity!*
